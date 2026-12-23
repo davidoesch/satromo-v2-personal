@@ -41,7 +41,7 @@ python satromo_processor.py dev_config.py 2024-06-12 --force  # force reprocess
 **Debug mode** (in `satromo_processor.py`): set `debug_mode = True` and hardcode `current_date_str` and `force_reprocess` at the top of `main()`.
 
 **CI/CD (GitHub Actions):**
-- `run_rerun.yml` — every :33 min; Stage 1: check tile availability on ubuntu-24.04; Stage 2: start g4dn.xlarge EC2, run `rerun.py`; Stage 3: always stop EC2 (cost protection, 3-hour timeout)
+- `run_rerun.yml` — triggered hourly via cron-job.org (workflow_dispatch); Stage 1: check tile availability on ubuntu-24.04; Stage 2: start a GPU EC2 (fallback order gr6.4xlarge → g6.8xlarge → g5.8xlarge → gr6.8xlarge → g6e.4xlarge, each in every eu-central-1 zone offering it; needs ≥128 GiB RAM and a bf16-capable GPU), check the GPU, run `rerun.py`; Stage 3: always stop EC2 (cost protection, 7-hour timeout)
 
 **Config selection:** Pass config name as first CLI arg; defaults to `dev_config.py`. Production uses `prod_config.py`.
 
